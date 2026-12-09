@@ -7,6 +7,7 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:tonic_synth_flutter/audio/audio_engine.dart';
 import 'package:tonic_synth_flutter/audio/audio_limits.dart';
 import 'package:tonic_synth_flutter/audio/shared_float_ring_buffer.dart';
 import 'package:tonic_synth_flutter/audio/synth_feed_isolate.dart';
@@ -88,6 +89,8 @@ mixin TonicSynthMixin implements SynthAudioHost {
 
   @override
   Future<void> startAudio() async {
+    await AudioEngine.ensureInitialized();
+
     _samplesDeliveredToSoloud = 0;
     _playbackClock = Stopwatch()..start();
     _ringBuffer = SharedFloatRingBuffer.create();

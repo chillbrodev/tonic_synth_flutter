@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tonic_synth_flutter/app_styles.dart';
+import 'package:tonic_synth_flutter/logger.dart';
 import 'package:tonic_synth_flutter/pages/page_helpers.dart';
 import 'package:tonic_synth_flutter/synths/tonic_synth_mixin.dart';
 
@@ -10,6 +11,7 @@ mixin SynthPageAudioMixin<T extends StatefulWidget> on State<T> {
   bool isPlaying = false;
   bool isRecording = false;
   String? savedRecordingPath;
+  bool _isStarting = false;
 
   @mustCallSuper
   void initSynthPageAudio() {
@@ -52,7 +54,23 @@ mixin SynthPageAudioMixin<T extends StatefulWidget> on State<T> {
         if (path != null) savedRecordingPath = path;
       });
     } else {
-      await synthAudio.startAudio();
+      if (_isStarting) return;
+      _isStarting = true;
+      try {
+        await synthAudio.startAudio();
+      } catch (e) {
+        logger.e('Audio failed to start: $e');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Audio output unavailable on this device'),
+            ),
+          );
+        }
+        return;
+      } finally {
+        _isStarting = false;
+      }
       await onSynthAudioStarting();
       setState(() => isPlaying = true);
     }
